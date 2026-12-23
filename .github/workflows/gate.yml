@@ -1,0 +1,29 @@
+# Reusable self-check. An author repository calls it from a job named "gate".
+# It runs on the author's own free runner and needs no secret.
+name: gate
+on:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    container:
+      # Replaced by a digest when the image is published.
+      image: ghcr.io/alphareview-org/gate:v1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build and check
+        run: builder run --src . --sha "$GITHUB_SHA" --source author --no-sandbox --out alphareview-report.json --pdf paper.pdf
+      - name: Keep the report and the PDF
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: alphareview
+          path: |
+            alphareview-report.json
+            paper.pdf
+          if-no-files-found: warn
