@@ -17,11 +17,11 @@ The workflow runs on the author's own runner, needs no secret, and uploads the b
 
 Start from the [paper template](https://github.com/AlphaReview-Org/paper-template).
 
-## Status: not usable yet
+## How the image is made
 
-- The container image `ghcr.io/alphareview-org/gate` has **not been published**. Until it is, the workflow fails at its first step.
-- There is no `v1` tag yet.
-- `Dockerfile` is the definition the image will be built from. It builds the verifier program from the AlphaReview platform source, which is not in this repository, so it cannot be built from here alone.
+`Dockerfile` installs Lean 4.33.1, Coq, Z3, TeX Live and Ghostscript on Ubuntu 24.04 and adds the verifier program `builder`, which is published as a binary under this repository's releases and pinned by hash. The `image` workflow builds it and publishes `ghcr.io/alphareview-org/gate`.
+
+Limits today: Lean projects must have no dependencies (no Mathlib yet), and the only Lean version is 4.33.1.
 
 ## What the check does
 
