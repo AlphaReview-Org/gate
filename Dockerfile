@@ -6,8 +6,8 @@ LABEL org.opencontainers.image.source="https://github.com/AlphaReview-Org/gate" 
       org.opencontainers.image.description="AlphaReview verifier: Lean 4, Coq, Z3, TeX and the builder program" \
       org.opencontainers.image.licenses="NOASSERTION"
 
-ARG BUILDER_VERSION=v0.2.3
-ARG BUILDER_SHA256=c4ba40cc25b8a488449982a81ebcc6af9a3e32fd8aa5b53ffbb2f92d2fe9ffda
+ARG BUILDER_VERSION=v0.2.5
+ARG BUILDER_SHA256=e1abf1a4fa717ac1c86604af8b935a885ed546261b664de1c1dcab3fd3ed3260
 ARG LEAN_TOOLCHAIN=leanprover/lean4:v4.33.1
 
 ENV DEBIAN_FRONTEND=noninteractive ELAN_HOME=/opt/elan PATH=/opt/elan/bin:$PATH LANG=C.UTF-8
