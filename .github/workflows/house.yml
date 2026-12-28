@@ -50,6 +50,8 @@ jobs:
           SHA: ${{ inputs.sha }}
         run: |
           set -u
+          chmod 0777 "$RUNNER_TEMP/out"
+          chmod -R a+rX "$RUNNER_TEMP/src"
           docker pull -q "$IMAGE"
           timeout 70m docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges --security-opt seccomp=unconfined --security-opt apparmor=unconfined --memory 6g --pids-limit 4096 \
             -v "$RUNNER_TEMP/src:/src:ro" -v "$RUNNER_TEMP/out:/out" "$IMAGE" \
