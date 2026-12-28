@@ -51,7 +51,7 @@ jobs:
         run: |
           set -u
           docker pull -q "$IMAGE"
-          timeout 70m docker run --rm --network none --privileged --memory 6g --pids-limit 4096 \
+          timeout 70m docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges --security-opt seccomp=unconfined --security-opt apparmor=unconfined --memory 6g --pids-limit 4096 \
             -v "$RUNNER_TEMP/src:/src:ro" -v "$RUNNER_TEMP/out:/out" "$IMAGE" \
             builder run --src /src --sha "$SHA" --source house --out /out/report.json --pdf /out/paper.pdf
           rc=$?
