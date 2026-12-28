@@ -19,7 +19,7 @@ permissions: {}
 concurrency:
   group: house-${{ inputs.repo }}-${{ inputs.sha }}-${{ inputs.nonce }}
 env:
-  IMAGE: ghcr.io/alphareview-org/gate@sha256:3eeb6c5fcbfe2b406b97a34bb13ce7ae4d77601afc48736de69bfb443431a20c
+  IMAGE: ghcr.io/alphareview-org/gate@sha256:168b34aa65e83d0ebeaebc34e9312d4c8752d75f106973646a84b8830270ed12
 jobs:
   build:
     runs-on: ubuntu-latest
