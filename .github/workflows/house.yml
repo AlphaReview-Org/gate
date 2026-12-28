@@ -1,0 +1,69 @@
+# The house build: AlphaReview's own rebuild of one submitted commit.
+# Started by the AlphaReview worker. The run and its log are public.
+# The job holds no secret. Author code runs with the network off.
+name: house
+run-name: house ${{ inputs.repo }}@${{ inputs.sha }} ${{ inputs.nonce }}
+on:
+  workflow_dispatch:
+    inputs:
+      repo:
+        description: Public repository, owner/name
+        required: true
+      sha:
+        description: Full commit SHA
+        required: true
+      nonce:
+        description: Value that identifies this run to the worker
+        required: true
+permissions: {}
+concurrency:
+  group: house-${{ inputs.repo }}-${{ inputs.sha }}-${{ inputs.nonce }}
+env:
+  IMAGE: ghcr.io/alphareview-org/gate@sha256:193847306f26d5eedc0e0db0dbfe681bd414182f34faad39e6c7176270c9d3a3
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    steps:
+      - name: Check the request
+        env:
+          REPO: ${{ inputs.repo }}
+          SHA: ${{ inputs.sha }}
+          NONCE: ${{ inputs.nonce }}
+        run: |
+          set -eu
+          printf '%s' "$REPO"  | grep -Eqx '[A-Za-z0-9_.-]{1,100}/[A-Za-z0-9_.-]{1,100}'
+          case "$REPO" in *..*) exit 1;; esac
+          printf '%s' "$SHA"   | grep -Eqx '[0-9a-f]{40}'
+          printf '%s' "$NONCE" | grep -Eqx '[0-9a-f]{16,64}'
+      - name: Fetch the commit
+        env:
+          REPO: ${{ inputs.repo }}
+          SHA: ${{ inputs.sha }}
+        run: |
+          set -eu
+          mkdir -p "$RUNNER_TEMP/src" "$RUNNER_TEMP/out"
+          curl -fsSL --retry 3 --max-filesize 209715200 -o "$RUNNER_TEMP/src.tar.gz" "https://codeload.github.com/$REPO/tar.gz/$SHA"
+          tar -xzf "$RUNNER_TEMP/src.tar.gz" -C "$RUNNER_TEMP/src" --strip-components=1 --no-same-owner --no-same-permissions
+      - name: Build and check, network off
+        env:
+          SHA: ${{ inputs.sha }}
+        run: |
+          set -u
+          docker pull -q "$IMAGE"
+          timeout 70m docker run --rm --network none --privileged --memory 6g --pids-limit 4096 \
+            -v "$RUNNER_TEMP/src:/src:ro" -v "$RUNNER_TEMP/out:/out" "$IMAGE" \
+            builder run --src /src --sha "$SHA" --source house --out /out/report.json --pdf /out/paper.pdf
+          rc=$?
+          # 0: passed. 1: built, did not pass. Anything else: the build could not run.
+          if [ "$rc" -ne 0 ] && [ "$rc" -ne 1 ]; then echo "builder exit $rc"; exit 1; fi
+          test -s "$RUNNER_TEMP/out/report.json"
+      - name: Keep the report and the PDF
+        uses: actions/upload-artifact@v4
+        with:
+          name: house
+          path: |
+            ${{ runner.temp }}/out/report.json
+            ${{ runner.temp }}/out/paper.pdf
+          if-no-files-found: error
+          retention-days: 7
