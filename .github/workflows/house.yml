@@ -53,10 +53,12 @@ jobs:
           chmod 0777 "$RUNNER_TEMP/out"
           chmod -R a+rX "$RUNNER_TEMP/src"
           docker pull -q "$IMAGE"
-          timeout 70m docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges --security-opt seccomp=unconfined --security-opt apparmor=unconfined --memory 6g --pids-limit 4096 \
+          set +e
+          timeout 70m docker run --rm --network none --user 65534:65534 --cap-drop ALL --security-opt no-new-privileges --security-opt seccomp=unconfined --security-opt apparmor=unconfined --memory 6g --pids-limit 4096 \
             -v "$RUNNER_TEMP/src:/src:ro" -v "$RUNNER_TEMP/out:/out" "$IMAGE" \
             builder run --src /src --sha "$SHA" --source house --out /out/report.json --pdf /out/paper.pdf
           rc=$?
+          set -e
           # 0: passed. 1: built, did not pass. Anything else: the build could not run.
           if [ "$rc" -ne 0 ] && [ "$rc" -ne 1 ]; then echo "builder exit $rc"; exit 1; fi
           test -s "$RUNNER_TEMP/out/report.json"
